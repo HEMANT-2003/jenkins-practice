@@ -1,10 +1,41 @@
 pipeline {
     agent any
 
+//     options {
+//         skipDefaultCheckout()
+//         disableConcurrentBuilds()
+//         timeout(time: 5, unit: 'MINUTES')
+//     }
+
+//     stages {
+//         stage('Checkout') {
+//             steps {
+//                 checkout scm
+//             }
+//         }
+
+//         stage('Verify Source Code') {
+//             steps {
+//                 sh 'pwd'
+//                 sh 'ls -la'
+//                 sh 'git rev-parse --short HEAD'
+//                 sh 'test -f pom.xml'
+//             }
+//         }
+//     }
+
+//     post {
+//         success {
+//             echo 'GitHub integration successful'
+//         }
+
+//         failure {
+//             echo 'Pipeline failed'
+//         }
+//     }
+// }
     options {
         skipDefaultCheckout()
-        disableConcurrentBuilds()
-        timeout(time: 5, unit: 'MINUTES')
     }
 
     stages {
@@ -14,23 +45,25 @@ pipeline {
             }
         }
 
-        stage('Verify Source Code') {
+        stage('Unit Testing') {
+            agent {
+                docker {
+                    image 'maven:3.9-eclipse-temurin-21'
+                    reuseNode true
+                }
+            }
+
             steps {
-                sh 'pwd'
-                sh 'ls -la'
-                sh 'git rev-parse --short HEAD'
-                sh 'test -f pom.xml'
+                sh 'mvn test'
             }
         }
     }
-
-    post {
-        success {
-            echo 'GitHub integration successful'
+    post{
+        success{
+            echo "Successfully completed the testing"
         }
-
-        failure {
-            echo 'Pipeline failed'
+        failure{
+            echo "Testing is not yet completed"
         }
     }
 }
