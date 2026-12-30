@@ -45,19 +45,22 @@ pipeline {
             }
         }
 
-        stage('Unit Testing') {
-            agent {
-                docker {
-                    image 'maven:3.9-eclipse-temurin-21'
-                    reuseNode true
-                }
-            }
-
-            steps {
-                sh 'mvn test'
-            }
+stage('Unit Testing') {
+    agent {
+        docker {
+            image 'maven:3.9-eclipse-temurin-21'
+            reuseNode true
+            args "--entrypoint=''"
         }
     }
+    steps {
+        sh 'id'
+        sh 'pwd'
+        sh 'mkdir -p "$WORKSPACE/.m2-repository"'
+        sh 'mvn -B -ntp -Dmaven.repo.local="$WORKSPACE/.m2-repository" test'
+    }
+    }
+}
     post{
         success{
             echo "Successfully completed the testing"
